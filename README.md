@@ -16,7 +16,7 @@ The firmware is written from scratch in C++ on an ESP32 and covers everything fr
 
 Picture someone dropped into a dark hedge maze with a torch, told to reach the middle.
 
-1. **Look:** at every square the robot uses five small laser distance sensors to check where the walls are: in front, left and right.
+1. **Look:** at every square the robot checks for walls in front, left and right with three small laser distance sensors.
 2. **Remember:** it marks those walls on a map in its memory.
 3. **Plan:** it works out the shortest way to the centre using everything it knows so far. Any part of the maze it hasn't seen yet is treated as open.
 4. **Move:** it drives exactly one square (18 cm) in that direction and repeats.
@@ -34,7 +34,7 @@ The hard part is less the route-finding than making a small robot **drive precis
 | **Platform** | ESP32 (Arduino framework, PlatformIO), single cooperative main loop with no extra RTOS tasks |
 | **Control** | Layered PID control at 200 Hz: trapezoidal speed profile → heading PID → per-wheel speed PIDs → PWM |
 | **Odometry** | Interrupt-driven 4× quadrature decoding (840 counts per wheel turn). Heading is computed from the difference between the two wheels; there is **no IMU/gyro** |
-| **Sensing** | 5× VL53L0X time-of-flight sensors on one I²C bus with re-assigned addresses, a median filter, and hysteresis plus multi-sample confirmation for wall detection |
+| **Sensing** | VL53L0X time-of-flight sensors (front, left and right in use) on one I²C bus with re-assigned addresses, a median filter, and hysteresis plus multi-sample confirmation for wall detection |
 | **Drift correction** | Side-wall distances fix heading and position inside each square; a live front-wall reading stops the robot precisely in front of a wall |
 | **Path planning** | Flood fill (BFS) from the four centre squares, recomputed every square, with unknown walls treated as open |
 | **Safety** | Stall and runaway detection, sensor watchdog, latched emergency stop, start-square check before every run, error state that keeps the learned map |
@@ -50,7 +50,7 @@ The hard part is less the route-finding than making a small robot **drive precis
 | Motor driver | DRV8833 dual H-bridge, 1 kHz LEDC PWM with 10-bit resolution |
 | Motors | 2× DC gear motors, 30:1 gearbox, magnetic quadrature encoders (7 pulses per motor turn) |
 | Wheels | ~32 mm diameter (calibrated), ~72 mm track width |
-| Distance sensors | 5× VL53L0X laser time-of-flight: front, left, right, and two diagonals |
+| Distance sensors | 5× VL53L0X laser time-of-flight fitted. Front, left and right map the walls. The two diagonals are only for squaring up to a front wall, which is switched off in this version (`NAV_SQUARE_TO_FRONT_WALL_ENABLED = false`), so they stay powered down |
 | User interface | Start button, status LED, USB serial console |
 | Maze | 10 × 10 squares, 180 mm each, goal = the 2 × 2 centre |
 
@@ -138,7 +138,7 @@ Corrections are only applied from walls already confirmed in the map, and readin
 
 ### 4. Seeing walls reliably
 
-The five VL53L0X sensors share one I²C bus. At start-up each one is brought up one at a time using its XSHUT pin and given its own address. Raw readings go through a 5-sample median filter. A wall is "present" under 120 mm and "absent" over 150 mm; readings in between keep the previous decision (hysteresis), and a change needs 3 agreeing readings. This keeps one noisy reading from adding a wall that isn't there.
+The VL53L0X sensors share one I²C bus. At start-up each sensor in use is brought up one at a time using its XSHUT pin and given its own address; the two diagonals stay in reset while front-wall squaring is off. Raw readings go through a 5-sample median filter. A wall is "present" under 120 mm and "absent" over 150 mm; readings in between keep the previous decision (hysteresis), and a change needs 3 agreeing readings. This keeps one noisy reading from adding a wall that isn't there.
 
 ### 5. Finding the path: flood fill
 
