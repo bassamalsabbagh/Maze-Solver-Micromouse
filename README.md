@@ -1,6 +1,10 @@
 # Maze Solver: an autonomous micromouse robot (ESP32)
 
-**🥉 3rd place, maze-solving robot competition (October 2026)**
+**Sole programmer in a team of two. 3rd of 60+ teams, IEEE HTU RAS National Competition (Oct 2026).**
+
+<!-- Photo slot: add assets/robot.jpg, then remove the comment marks around the next line.
+<p align="center"><img src="assets/robot.jpg" width="520" alt="The micromouse robot"></p>
+-->
 
 A small autonomous robot that is put down in a maze it has never seen, finds its own way to the centre, remembers the walls it saw along the way, and then uses that memory to drive the shortest route on its next run. It works with no remote control and no human help.
 
