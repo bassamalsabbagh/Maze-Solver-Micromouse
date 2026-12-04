@@ -2,7 +2,7 @@
 #include "Config.h"
 #include "MotorController.h"
 #include "EncoderManager.h"
-#include "IMUManager.h"
+#include "HeadingEstimator.h"
 #include "ToFSensors.h"
 #include "MotionController.h"
 #include "MazeMap.h"
@@ -190,7 +190,7 @@ void Calibration::printEncoders() {
     Serial.println(Encoders.getRightRPM());
 }
 
-// (left - right) mm -> degrees, same formula as IMUManager.
+// (left - right) mm -> degrees, same formula as HeadingEstimator.
 static double travelDiffToDeg(double leftMinusRightMM) {
     return leftMinusRightMM / (double)TRACK_WIDTH_MM * (180.0 / PI);
 }
@@ -236,10 +236,10 @@ void Calibration::printOdom() {
     Serial.println(F("mm (since boot)"));
 
     Serial.print(F("heading="));
-    Serial.print(IMU.getHeadingDeg(), 2);
+    Serial.print(HeadingEst.getHeadingDeg(), 2);
 
     Serial.print(F("deg angVel="));
-    Serial.print(IMU.getAngularVelocityDegS(), 1);
+    Serial.print(HeadingEst.getAngularVelocityDegS(), 1);
     Serial.println(F("deg/s (clockwise +)"));
 
     Serial.print(F("WHEEL_DIAMETER_MM="));
@@ -447,7 +447,7 @@ void Calibration::runTurnTest(int stepDeg, int reps) {
     Encoders.getCounts(m_odomBaseLeft, m_odomBaseRight);
     m_odomBaselineSet = true;
 
-    const float startDeg = IMU.getHeadingDeg();
+    const float startDeg = HeadingEst.getHeadingDeg();
     int completed = 0;
 
     for (int i = 1; i <= reps; i++) {
@@ -469,7 +469,7 @@ void Calibration::runTurnTest(int stepDeg, int reps) {
         Serial.print(F(" result="));
         Serial.print(motionResultName(r));
         Serial.print(F(" residual="));
-        Serial.print(IMU.headingErrorDeg(target), 2);
+        Serial.print(HeadingEst.headingErrorDeg(target), 2);
         Serial.println(F("deg"));
 
         if (r != MotionResult::SUCCESS) break;

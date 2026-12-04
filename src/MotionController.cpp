@@ -2,7 +2,7 @@
 #include "Config.h"
 #include "MotorController.h"
 #include "EncoderManager.h"
-#include "IMUManager.h"
+#include "HeadingEstimator.h"
 #include "ToFSensors.h"
 
 MotionController Motion;
@@ -54,7 +54,7 @@ static float trapezoidSpeed(float distanceRemainingMM, float elapsedTimeS) {
 }
 
 MotionResult MotionController::moveForwardOneCell() {
-    return moveForwardOneCell(IMU.getHeadingDeg());
+    return moveForwardOneCell(HeadingEst.getHeadingDeg());
 }
 
 MotionResult MotionController::moveForwardOneCell(float headingTargetDeg) {
@@ -66,7 +66,7 @@ MotionResult MotionController::moveForwardOneCell(float headingTargetDeg, float 
     m_moveNorthMM = 0.0f;
 
     if (s_estopLatched) return MotionResult::ESTOP;
-    if (!Encoders.isInitialized() || !Motors.isInitialized() || !IMU.isHealthy()) {
+    if (!Encoders.isInitialized() || !Motors.isInitialized() || !HeadingEst.isHealthy()) {
         Motors.stopMotors();
         return MotionResult::FAULT;
     }
@@ -97,7 +97,7 @@ MotionResult MotionController::moveForwardOneCell(float headingTargetDeg, float 
     uint32_t leftRunawaySinceMs = 0, rightRunawaySinceMs = 0;
 
     float prevDistMM = 0.0f;
-    float prevHeadingDeg = IMU.getHeadingDeg();
+    float prevHeadingDeg = HeadingEst.getHeadingDeg();
 
     while (true) {
         if (checkEstopRequested()) {
@@ -116,7 +116,7 @@ MotionResult MotionController::moveForwardOneCell(float headingTargetDeg, float 
 
         Encoders.update();
 
-        if (!IMU.isHealthy()) {
+        if (!HeadingEst.isHealthy()) {
             Motors.stopMotors();
             return MotionResult::FAULT;
         }
@@ -124,7 +124,7 @@ MotionResult MotionController::moveForwardOneCell(float headingTargetDeg, float 
         // Dead reckoning of this move (east/north).
         {
             const float distMM = Encoders.getDistanceMM();
-            const float headingDeg = IMU.getHeadingDeg();
+            const float headingDeg = HeadingEst.getHeadingDeg();
             float turnDeg = headingDeg - prevHeadingDeg;
             if (turnDeg > 180.0f) turnDeg -= 360.0f;
             else if (turnDeg < -180.0f) turnDeg += 360.0f;
@@ -189,7 +189,7 @@ MotionResult MotionController::moveForwardOneCell(float headingTargetDeg, float 
         float elapsedS = (now - startMs) / 1000.0f;
         float cruiseSpeed = trapezoidSpeed(max(remaining, 0.0f), elapsedS);
 
-        float headingErr = IMU.headingErrorDeg(headingTargetDeg);
+        float headingErr = HeadingEst.headingErrorDeg(headingTargetDeg);
         float diff = m_headingPid.update(0.0f, headingErr, dtS);
 
         float targetLeftSpeed = cruiseSpeed - diff / 2.0f;
@@ -273,7 +273,7 @@ MotionResult MotionController::moveForwardOneCell(float headingTargetDeg, float 
 
 MotionResult MotionController::turnToHeading(float targetHeadingDeg) {
     if (s_estopLatched) return MotionResult::ESTOP;
-    if (!Encoders.isInitialized() || !Motors.isInitialized() || !IMU.isHealthy()) {
+    if (!Encoders.isInitialized() || !Motors.isInitialized() || !HeadingEst.isHealthy()) {
         Motors.stopMotors();
         return MotionResult::FAULT;
     }
@@ -303,7 +303,7 @@ MotionResult MotionController::turnToHeading(float targetHeadingDeg) {
 
         Encoders.update();
 
-        if (!IMU.isHealthy()) {
+        if (!HeadingEst.isHealthy()) {
             Motors.stopMotors();
             return MotionResult::FAULT;
         }
@@ -313,7 +313,7 @@ MotionResult MotionController::turnToHeading(float targetHeadingDeg) {
             return MotionResult::TIMEOUT;
         }
 
-        float err = IMU.headingErrorDeg(targetHeadingDeg);
+        float err = HeadingEst.headingErrorDeg(targetHeadingDeg);
 
         if (fabsf(err) <= TURN_SETTLE_TOLERANCE_DEG) {
             if (!settling) { settling = true; settledSinceMs = now; }
@@ -339,11 +339,11 @@ MotionResult MotionController::turnToHeading(float targetHeadingDeg) {
 }
 
 MotionResult MotionController::turnLeft90() {
-    return turnToHeading(IMU.getHeadingDeg() - 90.0f);
+    return turnToHeading(HeadingEst.getHeadingDeg() - 90.0f);
 }
 
 MotionResult MotionController::turnRight90() {
-    return turnToHeading(IMU.getHeadingDeg() + 90.0f);
+    return turnToHeading(HeadingEst.getHeadingDeg() + 90.0f);
 }
 
 MotionResult MotionController::turn180() {

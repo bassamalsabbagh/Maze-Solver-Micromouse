@@ -22,7 +22,7 @@ At every cell: **look** at the walls (distance sensors) → **remember** them (m
 | `main.cpp` | The brain: modes (waiting, running, returning, error), button, LED |
 | `MotorController` | Spins the motors |
 | `EncoderManager` | Counts wheel turns → distance and speed |
-| `IMUManager` | Which way the robot faces, worked out from the wheels (no gyro) |
+| `HeadingEstimator` | Which way the robot faces, worked out from the wheels (no gyro) |
 | `ToFSensors` | Laser distance sensors → wall / no wall |
 | `PIDController` | Feedback control (speed, driving straight, turning) |
 | `MotionController` | Drives one cell or turns; stops at walls |

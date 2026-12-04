@@ -1,9 +1,9 @@
-#include "IMUManager.h"
+#include "HeadingEstimator.h"
 #include "Config.h"
 #include "EncoderManager.h"
 #include <math.h>
 
-IMUManager IMU;
+HeadingEstimator HeadingEst;
 
 namespace {
 constexpr double DEG_PER_RAD = 180.0 / PI;
@@ -23,7 +23,7 @@ double wrap360(double deg) {
 }
 }
 
-double IMUManager::countHeadingDeg() const {
+double HeadingEstimator::countHeadingDeg() const {
     double leftMM = 0.0;
     double rightMM = 0.0;
 
@@ -32,16 +32,16 @@ double IMUManager::countHeadingDeg() const {
     return (leftMM - rightMM) / (double)TRACK_WIDTH_MM * DEG_PER_RAD;
 }
 
-void IMUManager::begin() {
+void HeadingEstimator::begin() {
     m_initialized = true;
     zeroHeading();
 }
 
-bool IMUManager::isHealthy() const {
+bool HeadingEstimator::isHealthy() const {
     return m_initialized && Encoders.isInitialized();
 }
 
-float IMUManager::getAngularVelocityDegS() const {
+float HeadingEstimator::getAngularVelocityDegS() const {
     double rateRadS =
         ((double)Encoders.getLeftSpeed() - (double)Encoders.getRightSpeed()) /
         (double)TRACK_WIDTH_MM;
@@ -49,7 +49,7 @@ float IMUManager::getAngularVelocityDegS() const {
     return (float)(rateRadS * DEG_PER_RAD);
 }
 
-float IMUManager::getHeadingDeg() const {
+float HeadingEstimator::getHeadingDeg() const {
     float heading = (float)wrap360(m_offsetDeg + countHeadingDeg());
 
     // Just below 360 can round up to 360.0f.
@@ -60,15 +60,15 @@ float IMUManager::getHeadingDeg() const {
     return heading;
 }
 
-void IMUManager::zeroHeading() {
+void HeadingEstimator::zeroHeading() {
     setHeadingDeg(0.0f);
 }
 
-void IMUManager::setHeadingDeg(float deg) {
+void HeadingEstimator::setHeadingDeg(float deg) {
     m_offsetDeg = wrap360((double)deg - countHeadingDeg());
 }
 
-float IMUManager::headingErrorDeg(float targetDeg) const {
+float HeadingEstimator::headingErrorDeg(float targetDeg) const {
     float err =
         fmodf(targetDeg - getHeadingDeg(), 360.0f);
 

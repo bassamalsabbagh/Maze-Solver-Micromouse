@@ -72,7 +72,7 @@ flowchart TD
     PID["PIDController"]
     ToF["ToFSensors<br/>5× VL53L0X"]
     Enc["EncoderManager<br/>quadrature counts"]
-    Head["IMUManager<br/>heading from encoders"]
+    Head["HeadingEstimator<br/>heading from encoders"]
     Mot["MotorController<br/>DRV8833 PWM"]
     Cal["Calibration<br/>serial console"]
 
@@ -97,7 +97,7 @@ flowchart TD
 | [`main.cpp`](src/main.cpp) | Top-level state machine (startup, waiting, start delay, to goal, to start, error), button handling, status LED |
 | [`MotorController`](src/MotorController.cpp) | DRV8833 control through ESP32 LEDC PWM channels: drive, coast, brake |
 | [`EncoderManager`](src/EncoderManager.cpp) | Interrupt-driven quadrature decoding, distance and speed for each wheel |
-| [`IMUManager`](src/IMUManager.cpp) | Heading from the wheels: `(left − right) / track width` |
+| [`HeadingEstimator`](src/HeadingEstimator.cpp) | Heading from the wheels: `(left − right) / track width` |
 | [`ToFSensors`](src/ToFSensors.cpp) | Sensor start-up and addressing, filtering, wall/no-wall decisions |
 | [`PIDController`](include/PIDController.h) | PID with integral clamping and a low-pass-filtered derivative |
 | [`MotionController`](src/MotionController.cpp) | One-square moves and in-place turns, front-wall stop, fault detection |

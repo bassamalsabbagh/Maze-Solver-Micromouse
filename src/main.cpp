@@ -3,7 +3,7 @@
 #include "Config.h"
 #include "MotorController.h"
 #include "EncoderManager.h"
-#include "IMUManager.h"
+#include "HeadingEstimator.h"
 #include "ToFSensors.h"
 #include "MotionController.h"
 #include "MazeMap.h"
@@ -116,7 +116,7 @@ bool startChecksPass() {
         ));
     } else if (!Encoders.isInitialized()) {
         Serial.println(F("[ERROR] Cannot run: encoders not initialized; verify 3.3V logic first."));
-    } else if (!Motors.isInitialized() || !IMU.isHealthy()) {
+    } else if (!Motors.isInitialized() || !HeadingEst.isHealthy()) {
         Serial.println(F("[ERROR] Cannot run: motor or encoder heading unavailable."));
     } else if (!ToF.isHealthy(TofId::FRONT) ||
                !ToF.isHealthy(TofId::LEFT) ||
@@ -220,7 +220,7 @@ void doStartup() {
         ));
     }
 
-    IMU.begin();
+    HeadingEst.begin();
     Serial.println(F("Heading source: wheel encoders (no IMU)."));
 
     if (!ODOMETRY_GEOMETRY_VERIFIED) {

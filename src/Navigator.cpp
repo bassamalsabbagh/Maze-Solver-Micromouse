@@ -2,7 +2,7 @@
 #include "Config.h"
 #include "ToFSensors.h"
 #include "FloodFill.h"
-#include "IMUManager.h"
+#include "HeadingEstimator.h"
 #include "EncoderManager.h"
 #include <math.h>
 
@@ -102,7 +102,7 @@ void Navigator::begin() {
     m_y = START_Y;
     m_heading = START_HEADING;
     m_poseDirty = false;
-    IMU.setHeadingDeg(headingToDeg(m_heading));
+    HeadingEst.setHeadingDeg(headingToDeg(m_heading));
     resetSubCellEstimate();
     computeGoalCells();
 }
@@ -112,7 +112,7 @@ void Navigator::reHome() {
     m_x = START_X;
     m_y = START_Y;
     m_heading = START_HEADING;
-    IMU.setHeadingDeg(headingToDeg(m_heading));
+    HeadingEst.setHeadingDeg(headingToDeg(m_heading));
     resetSubCellEstimate();
     m_poseDirty = false;
 }
@@ -238,7 +238,7 @@ void Navigator::applyWallCorrections() {
     m_cellRight = readSideWall(false);
 
     // Encoder heading minus grid heading.
-    const float relDeg = -IMU.headingErrorDeg(headingToDeg(m_heading));
+    const float relDeg = -HeadingEst.headingErrorDeg(headingToDeg(m_heading));
 
     // Everything below assumes the robot is nearly square to the grid.
     if (fabsf(relDeg) > WALL_CORRECTION_MAX_GRID_ERROR_DEG) {
@@ -282,7 +282,7 @@ void Navigator::applyWallCorrections() {
                     -WALL_HEADING_CORRECTION_MAX_STEP_DEG,
                     WALL_HEADING_CORRECTION_MAX_STEP_DEG
                 );
-                IMU.setHeadingDeg(IMU.getHeadingDeg() + headingStepDeg);
+                HeadingEst.setHeadingDeg(HeadingEst.getHeadingDeg() + headingStepDeg);
                 headingApplied = true;
                 m_corrStats.headingApplied++;
                 m_corrStats.lastHeadingStepDeg = headingStepDeg;
@@ -302,7 +302,7 @@ void Navigator::applyWallCorrections() {
         bool haveCross = false;
         float measuredCross = 0.0f;
 
-        const float psiRad = -IMU.headingErrorDeg(headingToDeg(m_heading)) * NAV_RAD_PER_DEG;
+        const float psiRad = -HeadingEst.headingErrorDeg(headingToDeg(m_heading)) * NAV_RAD_PER_DEG;
 
         if (m_cellLeft.ok && m_cellRight.ok) {
             const float leftWallMM = leftWallLateralMM(m_cellLeft.mm, psiRad);
@@ -392,7 +392,7 @@ void Navigator::applyWallCorrections() {
 void Navigator::snapHeadingToFrontWall() {
     if (Maze.getWall(m_x, m_y, m_heading) != WALL_CLOSED) return;
 
-    IMU.setHeadingDeg(headingToDeg(m_heading));
+    HeadingEst.setHeadingDeg(headingToDeg(m_heading));
     m_corrStats.frontSquareSnaps++;
 
     Serial.print(F("[CORR] ("));
@@ -522,7 +522,7 @@ NavOutcome Navigator::step(const Cell* targets, uint8_t targetCount) {
     const float steerRad = steerDeg * NAV_RAD_PER_DEG;
     const float moveMM = alongMoveMM / cosf(steerRad);
 
-    const float startRelDeg = -IMU.headingErrorDeg(headingToDeg(m_heading));
+    const float startRelDeg = -HeadingEst.headingErrorDeg(headingToDeg(m_heading));
 
     MotionResult mr = Motion.moveForwardOneCell(headingToDeg(m_heading) + steerDeg, moveMM);
     if (mr != MotionResult::SUCCESS) return NavOutcome::FAULTED;

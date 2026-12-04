@@ -6,7 +6,7 @@
 //   heading = offset + (left mm - right mm) / TRACK_WIDTH_MM, in degrees,
 //   clockwise positive (N=0, E=90), wrapped to [0, 360).
 
-class IMUManager {
+class HeadingEstimator {
 public:
     void begin();
 
@@ -31,4 +31,4 @@ private:
     double m_offsetDeg = 0.0;
 };
 
-extern IMUManager IMU;
+extern HeadingEstimator HeadingEst;
