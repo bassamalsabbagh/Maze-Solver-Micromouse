@@ -37,6 +37,7 @@ The hard part is less the route-finding than making a small robot **drive precis
 | **Path planning** | Flood fill (BFS) from the four centre squares, recomputed every square, with unknown walls treated as open |
 | **Safety** | Stall and runaway detection, sensor watchdog, latched emergency stop, start-square check before every run, error state that keeps the learned map |
 | **Tooling** | Serial command console for driving, testing and calibrating without reflashing |
+| **Testing** | The maze solving was tested in simulation before it ran on the robot: first in the [mms](https://github.com/mackorone/mms) micromouse simulator, then on a PC, where the map, flood fill and navigator were run through randomly generated mazes with the hardware stubbed out. Those tests are not in this repository. Driving and sensing were tuned on the real robot |
 
 ---
 
